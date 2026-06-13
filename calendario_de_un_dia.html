@@ -1,0 +1,341 @@
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservas Restaurante — Viernes</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #f7f5ef;
+      color: #1f2937;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding: 32px 48px 16px;
+      border-bottom: 1px solid #e5e7eb;
+    }
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #7c3aed;
+      font-weight: 600;
+    }
+    .title {
+      font-size: 44px;
+      font-weight: 800;
+      margin: 4px 0 0;
+      letter-spacing: -0.02em;
+    }
+    .header-right { display: flex; gap: 12px; align-items: center; }
+    .user-badge {
+      padding: 8px 14px;
+      background: #ede9fe;
+      color: #5b21b6;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .btn-primary {
+      background: #7c3aed;
+      color: white;
+      border: none;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 15px;
+    }
+    .btn-ghost {
+      background: transparent;
+      color: #4b5563;
+      border: 1px solid #d1d5db;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 32px;
+      padding: 32px 48px 64px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+    .calendar-card {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .calendar-head {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      padding: 14px 20px;
+      background: #faf8f3;
+      border-bottom: 1px solid #e5e7eb;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #6b7280;
+    }
+    .slots { list-style: none; margin: 0; padding: 0; }
+    .row {
+      display: grid;
+      grid-template-columns: 100px 1fr;
+      align-items: center;
+      padding: 6px 20px;
+      border-top: 1px solid #f3f4f6;
+    }
+    .hour {
+      font-variant-numeric: tabular-nums;
+      color: #6b7280;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .slot {
+      width: 100%;
+      text-align: left;
+      padding: 10px 14px;
+      border-radius: 8px;
+      border: 1px solid;
+      font-weight: 600;
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .slot:disabled { cursor: default; }
+    .slot.libre { background: #fff; border-color: #d4d4d8; color: #52525b; opacity: 0.6; cursor: default; }
+    .slot.reservado { background: #ef4444; border-color: #b91c1c; color: #fff; cursor: default; }
+    .slot.disponible { background: #22c55e; border-color: #15803d; color: #052e16; }
+    .slot.pendiente { background: #facc15; border-color: #a16207; color: #422006; }
+    .legend {
+      background: white;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 20px;
+      height: fit-content;
+      position: sticky;
+      top: 24px;
+    }
+    .legend-title {
+      margin: 0 0 14px;
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: #6b7280;
+    }
+    .legend-row { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: 14px; }
+    .swatch { width: 22px; height: 22px; border-radius: 6px; border: 1px solid; display: inline-block; }
+    .legend-note { margin-top: 16px; font-size: 13px; color: #6b7280; line-height: 1.5; }
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+    .modal {
+      background: white;
+      border-radius: 16px;
+      padding: 28px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+    }
+    .tabs {
+      display: flex;
+      gap: 4px;
+      background: #f3f4f6;
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+    }
+    .tab {
+      flex: 1;
+      padding: 8px 12px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      font-weight: 600;
+      color: #6b7280;
+    }
+    .tab.active { background: white; color: #7c3aed; box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+    .form { display: flex; flex-direction: column; gap: 14px; }
+    .label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #374151; }
+    .input { padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 14px; outline: none; font-family: inherit; }
+    [hidden] { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div>
+      <div class="kicker">Calendario de un día</div>
+      <h1 class="title">Viernes</h1>
+    </div>
+    <div class="header-right" id="headerRight">
+      <button class="btn-primary" id="openLoginBtn">+ Iniciar sesión</button>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="calendar-card">
+      <div class="calendar-head">
+        <span>Horario · 24h</span>
+        <span>Reservas</span>
+      </div>
+      <ul class="slots" id="slots"></ul>
+    </section>
+
+    <aside class="legend">
+      <h2 class="legend-title">Referencias</h2>
+      <div class="legend-row"><span class="swatch" style="background:#fff;border-color:#d4d4d8"></span><span>No abierto</span></div>
+      <div class="legend-row"><span class="swatch" style="background:#ef4444;border-color:#b91c1c"></span><span>Ya reservado</span></div>
+      <div class="legend-row"><span class="swatch" style="background:#22c55e;border-color:#15803d"></span><span>Se puede reservar</span></div>
+      <div class="legend-row"><span class="swatch" style="background:#facc15;border-color:#a16207"></span><span>Reservado · confirmar</span></div>
+      <p class="legend-note">Click en un casillero <b>verde</b> para reservar. Click en uno <b>amarillo</b> para confirmar la asistencia.</p>
+    </aside>
+  </main>
+
+  <div class="modal-bg" id="modalBg" hidden>
+    <div class="modal" id="modal">
+      <div class="tabs">
+        <button class="tab active" data-mode="login">Iniciar sesión</button>
+        <button class="tab" data-mode="register">Registrarse</button>
+      </div>
+      <form id="authForm" class="form">
+        <label class="label">Usuario
+          <input class="input" name="user" required />
+        </label>
+        <label class="label">Contraseña
+          <input class="input" type="password" name="pass" required />
+        </label>
+        <button type="submit" class="btn-primary" id="submitBtn">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+  ( function () {
+    const STATE_META = {
+      libre:      { label: "No abierto" },
+      reservado:  { label: "Ya reservado" },
+      disponible: { label: "Se puede reservar" },
+      pendiente:  { label: "Reservado · confirmar" },
+    };
+
+    const slots = Array.from({ length: 24 }, (_, h) => {
+      if (h < 11 || h >= 23) return "libre";
+      if (h === 13 || h === 14 || h === 20 || h === 21) return "reservado";
+      if (h === 19) return "pendiente";
+      return "disponible";
+    });
+
+    let user = null;
+    let mode = "login";
+
+    const slotsEl = document.getElementById("slots");
+    const headerRight = document.getElementById("headerRight");
+    const modalBg = document.getElementById("modalBg");
+    const authForm = document.getElementById("authForm");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function renderSlots() {
+      slotsEl.innerHTML = "";
+      slots.forEach((state, i) => {
+        const li = document.createElement("li");
+        li.className = "row";
+        const hour = document.createElement("span");
+        hour.className = "hour";
+        hour.textContent = String(i).padStart(2, "0") + ":00";
+        const btn = document.createElement("button");
+        btn.className = "slot " + state;
+        btn.textContent = STATE_META[state].label;
+        btn.disabled = state === "libre" || state === "reservado";
+        btn.addEventListener("click", () => handleSlotClick(i));
+        li.appendChild(hour);
+        li.appendChild(btn);
+        slotsEl.appendChild(li);
+      });
+    }
+
+    function renderHeader() {
+      headerRight.innerHTML = "";
+      if (user) {
+        const badge = document.createElement("span");
+        badge.className = "user-badge";
+        badge.textContent = "👤 " + user;
+        const out = document.createElement("button");
+        out.className = "btn-ghost";
+        out.textContent = "Salir";
+        out.addEventListener("click", () => { user = null; renderHeader(); });
+        headerRight.appendChild(badge);
+        headerRight.appendChild(out);
+      } else {
+        const btn = document.createElement("button");
+        btn.className = "btn-primary";
+        btn.textContent = "+ Iniciar sesión";
+        btn.addEventListener("click", () => openModal("register"));
+        headerRight.appendChild(btn);
+      }
+    }
+
+    function handleSlotClick(i) {
+      if (!user) { openModal("login"); return; }
+      if (slots[i] === "disponible") slots[i] = "pendiente";
+      else if (slots[i] === "pendiente") slots[i] = "reservado";
+      renderSlots();
+    }
+
+    function openModal(m) {
+      setMode(m);
+      modalBg.hidden = false;
+    }
+    function closeModal() {
+      modalBg.hidden = true;
+      authForm.reset();
+    }
+    function setMode(m) {
+      mode = m;
+      document.querySelectorAll(".tab").forEach(t => {
+        t.classList.toggle("active", t.dataset.mode === m);
+      });
+      submitBtn.textContent = m === "login" ? "Entrar" : "Crear cuenta";
+    }
+
+    document.querySelectorAll(".tab").forEach(t => {
+      t.addEventListener("click", () => setMode(t.dataset.mode));
+    });
+
+    modalBg.addEventListener("click", (e) => {
+      if (e.target === modalBg) closeModal();
+    });
+
+    authForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const data = new FormData(authForm);
+      const u = data.get("user");
+      const p = data.get("pass");
+      if (!u || !p) return;
+      user = u;
+      closeModal();
+      renderHeader();
+    });
+
+    renderSlots();
+    renderHeader();
+  })();
+  </script>
+</body>
+</html>
